@@ -46,6 +46,10 @@ What a port has to carry over, each one settled in the reference:
 - What a timeout bounds. The endpoint's own wait is configured server-side and
   no client argument reaches it.
 - Which call discards the target's answer and which returns it.
+- What `send` reports as accepted: the request's id and target count are filled
+  in only for the relay's own 202 acceptance, and left empty on any other 2xx —
+  an endpoint that answered synchronously already delivered and billed the
+  request, so raising there would have a caller retry and deliver it twice.
 
 The relay accepts several inbound auth schemes; the reference client picks one
 of them, and the API documentation lists the rest.
