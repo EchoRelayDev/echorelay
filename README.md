@@ -33,8 +33,15 @@ You need an account. There is a **free tier**: https://echorelay.dev
 
 Each example lists the environment it needs at the top of its script, and every
 value comes from your own account. `examples/README.md` walks through them. The
-only thing you run is `curl`, apart from the streaming example, which sends to a
-streaming endpoint you supply.
+scripts need `curl` and `python3`, and some examples send to addresses you supply.
+
+- `examples/resend-adapter/` sends one request two ways: waiting for the answer,
+  and queued with a delivery receipt.
+- `examples/streaming/` passes a streamed answer back to your caller.
+- `examples/swap-ai-provider/` moves an endpoint from one AI provider to another,
+  and back, while your app keeps sending the same request.
+- `examples/shopify-order-fanout/` checks a signed Shopify order, then delivers it
+  to accounting and fulfilment, with a replay when one of them is down.
 
 ## Clients
 

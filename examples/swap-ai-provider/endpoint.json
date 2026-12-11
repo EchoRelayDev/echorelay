@@ -1,0 +1,67 @@
+{
+  "name": "generate",
+  "url": "/generate",
+  "httpMethod": "POST",
+  "targets": [
+    {
+      "name": "image-provider-a",
+      "targetUrl": "PROVIDER_A_URL_PLACEHOLDER",
+      "credentialVaultEntryId": "CREDENTIAL_A_PLACEHOLDER",
+      "deliveryMode": "sync",
+      "syncTimeout": 30,
+      "outgoingMapping": {
+        "$schema": "https://schemas.echorelay.dev/transform/mapping/v1.json",
+        "root": {
+          "type": "object",
+          "id": "provider-a-body",
+          "properties": {
+            "model": {
+              "type": "constant",
+              "id": "provider-a-model",
+              "value": "image-model-a"
+            },
+            "prompt": {
+              "type": "field",
+              "id": "provider-a-prompt",
+              "path": "prompt"
+            },
+            "size": {
+              "type": "enumMap",
+              "id": "provider-a-size",
+              "input": {
+                "type": "field",
+                "id": "provider-a-size-input",
+                "path": "size"
+              },
+              "table": {
+                "square": "1024x1024",
+                "landscape": "1536x1024",
+                "portrait": "1024x1536"
+              },
+              "default": "1024x1024"
+            },
+            "n": {
+              "type": "constant",
+              "id": "provider-a-n",
+              "value": 1
+            }
+          }
+        }
+      },
+      "answerMapping": {
+        "$schema": "https://schemas.echorelay.dev/transform/mapping/v1.json",
+        "root": {
+          "type": "object",
+          "id": "caller-reply",
+          "properties": {
+            "imageUrl": {
+              "type": "field",
+              "id": "provider-a-image-url",
+              "path": "data[0].url"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

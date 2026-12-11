@@ -1,0 +1,189 @@
+{
+  "name": "orders-paid",
+  "url": "/orders-paid",
+  "httpMethod": "POST",
+  "senderSignature": {
+    "scheme": "custom-hmac",
+    "credentialId": "SENDER_SIGNATURE_CREDENTIAL_ID_PLACEHOLDER",
+    "custom": {
+      "header": "X-Shopify-Hmac-Sha256",
+      "algorithm": "sha256",
+      "encoding": "base64"
+    }
+  },
+  "targets": [
+    {
+      "name": "accounting",
+      "targetUrl": "ACCOUNTING_URL_PLACEHOLDER",
+      "credentialVaultEntryId": "ACCOUNTING_CREDENTIAL_ID_PLACEHOLDER",
+      "deliveryMode": "async",
+      "retryPolicy": {
+        "maxAttempts": 3,
+        "backoffMultiplier": 2.0,
+        "retryOn": [429, 500, 502, 503, 504]
+      },
+      "outgoingMapping": {
+        "$schema": "https://schemas.echorelay.dev/transform/mapping/v1.json",
+        "root": {
+          "type": "object",
+          "id": "accounting-invoice",
+          "properties": {
+            "reference": {
+              "type": "field",
+              "id": "reference",
+              "path": "name"
+            },
+            "currency": {
+              "type": "field",
+              "id": "currency",
+              "path": "currency"
+            },
+            "total": {
+              "type": "field",
+              "id": "total",
+              "path": "total_price"
+            },
+            "tax": {
+              "type": "field",
+              "id": "tax",
+              "path": "total_tax"
+            },
+            "processedAt": {
+              "type": "field",
+              "id": "processed-at",
+              "path": "processed_at"
+            },
+            "customerEmail": {
+              "type": "field",
+              "id": "customer-email",
+              "path": "email",
+              "optional": true
+            },
+            "lines": {
+              "type": "arrayMap",
+              "id": "lines",
+              "source": {
+                "type": "field",
+                "id": "line-items",
+                "path": "line_items"
+              },
+              "element": {
+                "type": "object",
+                "id": "accounting-line",
+                "properties": {
+                  "description": {
+                    "type": "field",
+                    "id": "line-description",
+                    "path": "title"
+                  },
+                  "quantity": {
+                    "type": "field",
+                    "id": "line-quantity",
+                    "path": "quantity"
+                  },
+                  "unitPrice": {
+                    "type": "field",
+                    "id": "line-unit-price",
+                    "path": "price"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "fulfilment",
+      "targetUrl": "FULFILMENT_URL_PLACEHOLDER",
+      "credentialVaultEntryId": "FULFILMENT_CREDENTIAL_ID_PLACEHOLDER",
+      "deliveryMode": "async",
+      "retryPolicy": {
+        "maxAttempts": 3,
+        "backoffMultiplier": 2.0,
+        "retryOn": [429, 500, 502, 503, 504]
+      },
+      "outgoingMapping": {
+        "$schema": "https://schemas.echorelay.dev/transform/mapping/v1.json",
+        "root": {
+          "type": "object",
+          "id": "fulfilment-order",
+          "properties": {
+            "orderNumber": {
+              "type": "field",
+              "id": "order-number",
+              "path": "name"
+            },
+            "shipTo": {
+              "type": "object",
+              "id": "ship-to",
+              "properties": {
+                "name": {
+                  "type": "field",
+                  "id": "ship-name",
+                  "path": "shipping_address.name",
+                  "optional": true
+                },
+                "street": {
+                  "type": "field",
+                  "id": "ship-street",
+                  "path": "shipping_address.address1",
+                  "optional": true
+                },
+                "street2": {
+                  "type": "field",
+                  "id": "ship-street2",
+                  "path": "shipping_address.address2",
+                  "optional": true
+                },
+                "city": {
+                  "type": "field",
+                  "id": "ship-city",
+                  "path": "shipping_address.city",
+                  "optional": true
+                },
+                "postalCode": {
+                  "type": "field",
+                  "id": "ship-postal-code",
+                  "path": "shipping_address.zip",
+                  "optional": true
+                },
+                "country": {
+                  "type": "field",
+                  "id": "ship-country",
+                  "path": "shipping_address.country_code",
+                  "optional": true
+                }
+              }
+            },
+            "items": {
+              "type": "arrayMap",
+              "id": "items",
+              "source": {
+                "type": "field",
+                "id": "line-items",
+                "path": "line_items"
+              },
+              "element": {
+                "type": "object",
+                "id": "fulfilment-item",
+                "properties": {
+                  "sku": {
+                    "type": "field",
+                    "id": "item-sku",
+                    "path": "sku"
+                  },
+                  "quantity": {
+                    "type": "field",
+                    "id": "item-quantity",
+                    "path": "quantity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
